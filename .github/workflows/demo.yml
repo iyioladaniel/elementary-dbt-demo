@@ -1,0 +1,58 @@
+name: demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dbt-duckdb and Elementary
+        run: pip install -r requirements.txt
+
+      - name: Run the demo (baseline, break, reports)
+        run: python demo.py all
+
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: elementary-report
+          path: report/
+
+      - name: Prepare Pages site
+        run: |
+          mkdir -p _site
+          cp report/report-after.html _site/index.html
+          cp report/report-before.html _site/report-before.html
+          cp report/report-after.html _site/report-after.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

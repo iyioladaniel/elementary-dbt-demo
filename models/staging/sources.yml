@@ -1,0 +1,51 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: orders
+        description: Fake shop orders, one row per order.
+        config:
+          elementary:
+            timestamp_column: ordered_at
+        data_tests:
+          # Completeness: did roughly the usual number of rows arrive for each day?
+          - elementary.volume_anomalies:
+              arguments:
+                seasonality: day_of_week
+              config:
+                severity: warn
+          # Timeliness: is data arriving as often as it usually does?
+          - elementary.freshness_anomalies:
+              config:
+                severity: warn
+          # Validity: do column names and types still match what we declared below?
+          - elementary.schema_changes_from_baseline:
+              config:
+                severity: warn
+        columns:
+          - name: order_id
+            data_type: integer
+            data_tests:
+              - unique
+              - not_null
+          - name: customer_id
+            data_type: integer
+          - name: ordered_at
+            data_type: timestamp
+          - name: amount
+            data_type: double
+            data_tests:
+              # Completeness: is the share of NULLs in line with recent days?
+              - elementary.column_anomalies:
+                  arguments:
+                    column_anomalies: [null_count]
+                  config:
+                    severity: warn
+          - name: status
+            data_type: varchar
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: [placed, shipped, completed, returned]

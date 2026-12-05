@@ -1,0 +1,17 @@
+name: shop
+version: "1.0.0"
+config-version: 2
+profile: shop
+
+model-paths: ["models"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  shop:
+    +materialized: table
+  elementary:
+    +schema: elementary
+
+flags:
+  require_generic_test_arguments_property: true

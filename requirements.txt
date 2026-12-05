@@ -1,0 +1,2 @@
+dbt-duckdb==1.11.1
+elementary-data[duckdb]==0.26.1

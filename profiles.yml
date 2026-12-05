@@ -1,0 +1,20 @@
+# DuckDB file path comes from SHOP_DB. demo.py sets it to an ABSOLUTE path,
+# because edr runs its own dbt project from another folder and a relative
+# path would point it at a new, empty database.
+shop:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('SHOP_DB', 'shop.duckdb') }}"
+      schema: main
+      threads: 1
+
+elementary:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('SHOP_DB', 'shop.duckdb') }}"
+      schema: main_elementary
+      threads: 1

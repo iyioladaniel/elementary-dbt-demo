@@ -1,0 +1,4 @@
+packages:
+  # Keep this on the same version as elementary-data in requirements.txt.
+  - package: elementary-data/elementary
+    version: 0.26.1

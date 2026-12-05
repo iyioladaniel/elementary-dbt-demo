@@ -1,0 +1,8 @@
+shop.duckdb*
+target/
+dbt_packages/
+logs/
+report/
+.venv/
+edr_target/
+.user.yml
